@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <title>Friday</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="icon" type="image/png" href="icons/logo-friday.png"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="app">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/logo-friday.png" alt="Friday"/>
+        <div class="brand-text">
+          <div class="brand-name">FRIDAY</div>
+          <div class="brand-sub">личная система спокойного контроля</div>
+        </div>
+      </div>
+      <div class="day-pill" id="top-date"></div>
+    </header>
+
+    <!-- SETTINGS -->
+    <section class="screen" data-screen="settings">
+      <div class="section-header">
+        <div class="section-title">Настройки</div>
+      </div>
+      <div class="card">
+        <div class="field-label">Тема оформления</div>
+        <div class="settings-row">
+          <label><input type="radio" name="theme" value="sand" checked/> Песочная</label>
+          <label><input type="radio" name="theme" value="olive"/> Оливковая</label>
+          <label><input type="radio" name="theme" value="slate"/> Спокойный серый</label>
+          <label><input type="radio" name="theme" value="dark"/> Тёмная мягкая</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field-label">Размер шрифта</div>
+        <div class="settings-row">
+          <label><input type="radio" name="font" value="normal" checked/> Стандарт</label>
+          <label><input type="radio" name="font" value="large"/> Крупнее</label>
+          <label><input type="radio" name="font" value="xl"/> Очень крупный</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field-label">Поведение</div>
+        <div class="settings-column">
+          <label>
+            <input type="checkbox" id="setting-show-idea" checked/>
+            Показывать “Идею дня” на главной
+          </label>
+          <label>
+            <input type="checkbox" id="setting-show-finance" checked/>
+            Показывать блок “Финансы сегодня” на главной
+          </label>
+          <label>
+            <input type="checkbox" id="setting-start-overview"/>
+            Открывать приложение с экрана “Обзор”
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <main class="content">
+      <!-- HOME -->
+      <section class="screen screen-active" data-screen="home">
+        <div class="card hero">
+          <div class="hero-hello">Здравствуйте,</div>
+          <div class="hero-session">сегодня ваш фокус под контролем.</div>
+          <div class="hero-row">
+            <div class="hero-metric">
+              <div class="metric-label">Задачи сегодня</div>
+              <div class="metric-value" id="home-tasks-today">0</div>
+            </div>
+            <div class="hero-metric">
+              <div class="metric-label">Привычки</div>
+              <div class="metric-value" id="home-habits-progress">0%</div>
+            </div>
+            <div class="hero-metric">
+              <div class="metric-label">Баланс дня</div>
+              <div class="metric-value" id="home-balance-day">0 ₽</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label">Важное</div>
+        <div class="card" id="home-important">
+          <div class="muted">Добавьте приоритетные задачи и привычки — Friday выделит их здесь.</div>
+        </div>
+        <div class="section-label">Идея дня</div>
+        <div class="card" id="home-idea">
+          <div class="muted">Запишите одну мысль или идею, которая двигает вас вперёд.</div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="screen" data-screen="tasks">
+        <div class="section-header">
+          <div class="section-title">Задачи</div>
+          <div class="tabs">
+            <button class="tab tab-active" data-tasks-filter="today">Сегодня</button>
+            <button class="tab" data-tasks-filter="active">Активные</button>
+            <button class="tab" data-tasks-filter="overdue">Просроченные</button>
+            <button class="tab" data-tasks-filter="done">Выполненные</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="field-label">Новая задача</div>
+          <input id="task-title" class="input" placeholder="Что нужно сделать?"/>
+          <div class="inline">
+            <input id="task-due" class="input input-small" type="date"/>
+            <input id="task-time" class="input input-small" type="time"/>
+            <select id="task-priority" class="input input-small">
+              <option value="normal">Обычная</option>
+              <option value="high">Важная</option>
+            </select>
+            <button id="task-add" class="btn-main">+</button>
+          </div>
+        </div>
+        <div id="tasks-list" class="stack"></div>
+      </section>
+
+      <!-- HABITS -->
+      <section class="screen" data-screen="habits">
+        <div class="section-header">
+          <div class="section-title">Привычки</div>
+          <div class="muted" id="habits-date-label"></div>
+        </div>
+        <div class="card habits-summary">
+          <div class="circle">
+            <div class="circle-main" id="habits-completed">0</div>
+            <div class="circle-sub">выполнено</div>
+          </div>
+          <div class="summary-cols">
+            <div>
+              <div class="summary-label">Всего привычек</div>
+              <div class="summary-value" id="habits-total">0</div>
+            </div>
+            <div>
+              <div class="summary-label">Серия дней</div>
+              <div class="summary-value" id="habits-streak">0</div>
+            </div>
+          </div>
+        </div>
+        <div id="habits-grid" class="habit-grid"></div>
+        <div class="card">
+          <div class="field-label">Добавить привычку</div>
+          <input id="habit-name" class="input" placeholder="Например: Утренний спорт"/>
+          <div class="inline">
+            <span class="muted">Цель/день</span>
+            <input id="habit-target" class="input input-mini" type="number" min="1" value="1"/>
+            <button id="habit-add" class="btn-soft">Добавить</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section class="screen" data-screen="finance">
+        <div class="section-header">
+          <div class="section-title">Финансы</div>
+          <div class="muted" id="finance-month-label"></div>
+        </div>
+        <div class="card finance-summary">
+          <div>
+            <div class="summary-label">Доход</div>
+            <div class="summary-value" id="finance-income">0 ₽</div>
+          </div>
+          <div>
+            <div class="summary-label">Расход</div>
+            <div class="summary-value" id="finance-expense">0 ₽</div>
+          </div>
+          <div>
+            <div class="summary-label">Баланс</div>
+            <div class="summary-value" id="finance-balance">0 ₽</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="field-label">Добавить операцию</div>
+          <div class="inline">
+            <select id="finance-type" class="input input-small">
+              <option value="expense">Расход</option>
+              <option value="income">Доход</option>
+            </select>
+            <input id="finance-amount" class="input input-small" placeholder="Сумма"/>
+            <input id="finance-date" class="input input-small" type="date"/>
+          </div>
+          <div class="inline">
+            <input id="finance-category" class="input" value="Общее" placeholder="Категория"/>
+          </div>
+          <textarea id="finance-note" class="input" rows="2" placeholder="Комментарий (опционально)"></textarea>
+          <button id="finance-add" class="btn-soft full">Сохранить</button>
+        </div>
+        <div id="finance-list" class="stack"></div>
+      </section>
+
+      <!-- IDEAS -->
+      <section class="screen" data-screen="ideas">
+        <div class="section-header">
+          <div class="section-title">Идеи</div>
+        </div>
+        <div class="card">
+          <div class="field-label">Новая идея</div>
+          <input id="idea-title" class="input" placeholder="Название идеи"/>
+          <textarea id="idea-desc" class="input" rows="2" placeholder="Кратко опиши суть"></textarea>
+          <button id="idea-add" class="btn-soft full">Сохранить</button>
+        </div>
+        <div id="ideas-list" class="stack"></div>
+      </section>
+
+      <!-- OVERVIEW -->
+      <section class="screen" data-screen="overview">
+        <div class="section-header">
+          <div class="section-title">Обзор</div>
+        </div>
+        <div class="card">
+          <div class="summary-label">Задачи</div>
+          <div class="summary-value" id="ov-tasks"></div>
+        </div>
+        <div class="card">
+          <div class="summary-label">Привычки</div>
+          <div class="summary-value" id="ov-habits"></div>
+        </div>
+        <div class="card">
+          <div class="summary-label">Финансы</div>
+          <div class="summary-value" id="ov-finance"></div>
+        </div>
+        <div class="card">
+          <div class="summary-label">Идеи</div>
+          <div class="summary-value" id="ov-ideas"></div>
+        </div>
+      </section>
+    </main>
+
+<nav class="side-drawer" id="side-drawer">
+  <div class="side-drawer-overlay" id="side-drawer-overlay"></div>
+  <div class="side-drawer-panel">
+    <button class="nav-btn nav-active" data-screen-target="home">Главная</button>
+    <button class="nav-btn" data-screen-target="tasks">Задачи</button>
+    <button class="nav-btn" data-screen-target="habits">Привычки</button>
+    <button class="nav-btn" data-screen-target="finance">Финансы</button>
+    <button class="nav-btn" data-screen-target="ideas">Идеи</button>
+    <button class="nav-btn" data-screen-target="overview">Обзор</button>
+    <div class="side-drawer-spacer"></div>
+    <button class="nav-btn nav-settings" data-screen-target="settings">Настройки</button>
+  </div>
+</nav>
+  </div>
+</div>
+
+
+<!-- SIDE MENU -->
+<div class="side-menu-backdrop" id="side-menu-backdrop"></div>
+<nav class="side-menu" id="side-menu">
+  <div class="side-menu-inner">
+    <button class="nav-btn nav-active" data-screen-target="home">Главная</button>
+    <button class="nav-btn" data-screen-target="tasks">Задачи</button>
+    <button class="nav-btn" data-screen-target="habits">Привычки</button>
+    <button class="nav-btn" data-screen-target="finance">Финансы</button>
+    <button class="nav-btn" data-screen-target="ideas">Идеи</button>
+    <button class="nav-btn" data-screen-target="overview">Обзор</button>
+    <div class="side-menu-spacer"></div>
+    <button class="nav-btn nav-settings" data-screen-target="settings">Настройки</button>
+  </div>
+</nav>
+
+
+<!-- IDEA MODAL -->
+<div class="modal-backdrop" id="idea-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="idea-modal-title"></div>
+      <button class="modal-close" id="idea-modal-close">✕</button>
+    </div>
+    <div class="modal-meta" id="idea-modal-date"></div>
+    <div class="modal-body" id="idea-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-soft" id="idea-modal-cancel">Закрыть</button>
+      <button class="btn-main" id="idea-modal-delete">Удалить идею</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+        console.warn('Service worker registration failed', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
